@@ -157,6 +157,69 @@ Embedded in each code-branch orchestrator's `## Dispatch Protocol`:
 orchestrator/master. A tree failing only on Test Gate is one section away
 from compliant — write the coverage matrix into it.
 
+## Gate validation checks — tool-redaction corruption
+
+The agent runtime's secret-redaction layer masks secret-SHAPED strings in
+ALL tool output — including a subagent's own — so a test leaf authored from
+displayed fixtures can write the MASK ITSELF into a committed file (a phone
+fixture `+15551230001` landed as `+155****0001`, real asterisk bytes on
+disk). The display artifact becomes real content, and later displays of it
+look self-consistent. During Phase-0 validation, before committing any gate
+or fixture file:
+
+```bash
+grep -oE '\*{4}' <new-file> | wc -l   # four consecutive asterisks = mask bytes
+```
+
+Any nonzero count in a freshly authored file is corruption until proven
+otherwise (`od -c` / `cat -A` are the redactor-free windows; hashes vs a
+pristine blob settle worktree-vs-HEAD questions in one call). Repair without
+ever printing the true value: capture it in a shell variable from git
+history or an unredacted source, then substitute programmatically — anything
+typed back through tool input re-enters the redactor. Prevention in
+dispatch briefs: "if a fixture literal displays masked, capture it in a
+shell variable and substitute; never retype it."
+
+## Committing RED gate tests
+
+Gate commits fail compile/U1000-style pre-commit hooks BY DESIGN (the
+symbols they reference are the point). The orchestrator runs the relevant
+gates manually, then commits with `--no-verify` and states the justification
+in the commit body ("RED-by-design; scoped gates ran: <commands>") — never
+weaken a gate test to satisfy the hook, and never blanket-bypass without the
+manual gate record.
+
+## One-compilation-unit gate files across sibling leaves
+
+A single gate test file referencing symbols from SEVERAL later leaves keeps
+the whole package test-build RED until the LAST symbol lands — per-leaf
+acceptance then needs a temp-copy excision recipe (copy the gate file to
+/tmp, excise only the tests for not-yet-implemented symbols, run the leaf's
+own test, restore, re-verify the file's sha256). Prefer SPLITTING the gate
+file per owning implementation leaf at authoring time: each leaf's test
+compiles against symbols its own branch provides, and only the
+still-pending leaves' files break their own packages. When one file is
+unavoidable, write the tmp-swap recipe and hash-verify requirement into
+every impl brief that will run under it.
+
+## One gate layer, not three (owner rule 2026-12-03)
+
+Default pairing is one test leaf per implementation leaf — do NOT also
+stand up a separate end-of-tree e2e branch that re-tests the same
+behavior at a different altitude. Choose per behavior:
+
+- In-package gate test (00T) for in-process seams and contracts.
+- Hermetic e2e for behavior that only exists across process/system
+  boundaries (live daemon boot, RPC surface, config file -> daemon ->
+  reply), authored IN the same branch as the feature — not a separate
+  final branch re-deriving S-scenarios for already-gated code.
+
+The refusal-supervisor tree (2026-12-03) ran in-package gates AND a
+final e2e branch over the same 8 behaviors; the e2e branch's real
+value (the live-daemon wiring gap, later pitfall-49) came from exactly
+one scenario that crossed the process boundary. Tests-first as a
+practice survives; the extra dispatch round per layer is the cost.
+
 ## Pitfall 46: Skipping or weakening the test gate
 
 Failure modes seen in pre-gate plan execution that the gate exists to prevent:

@@ -34,6 +34,9 @@
 - **Scope:** [One sentence: what this leaf builds]
 - **Dependencies:** [none / leaf docs]
 - **Estimated Context:** [XXK]
+- **Budget:** wall [25m] | tool calls [100] | thinking [full|low]
+- **Budget exceptions:** [none / `make test -p 2` (~20m) — a declared
+  bounded sweep the stall watchdog must read as progress]
 - **Concurrency Group:** [A/B/C]
 - **Audit references:** [optional: finding IDs]
 

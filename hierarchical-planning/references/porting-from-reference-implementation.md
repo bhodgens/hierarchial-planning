@@ -33,9 +33,10 @@ Hermes device/PKCE flows → meept Go).
    (device_code vs authorization_code + returned PKCE verifier). Encode
    the deviation as a FlowKind-style discriminator in the plan rather
    than boolean flags scattered across leaves.
-5. **Route the contract-verification digest at the reference checkout,**
-   not at a GDD/spec — the sibling source is the binding spec for frozen
-   values.
+5. **Route the contract-verification digest at the reference checkout,** not at a GDD/spec — the sibling source is the binding spec for frozen values.
+6. **Verify against the TARGET's live data layout, not the reference's.** A port re-points storage paths and formats; resolve the target's REAL default paths (resolve the base-dir function down to actual on-disk files, `ls` the live data home if it exists) and the REAL record format (read one live row / its Marshal call — the JSON key names differ from the reference's: `role`/`text`/`at`, not `speaker`/`text`). Pinning the reference's shapes onto the target's files produces fixtures that match nothing.
+7. **Contracts over LIVE databases are subset contracts.** The target's guarded-ALTER migrations mean real DBs carry columns your reference snapshot never saw (`outcome`, `voice_approved`, whole timestamp columns). Define the schema contract as required-columns-SUBSET (missing required column = loud error naming table+column; extra columns allowed) — an exact-match PRAGMA compare fails on every real open. Optional/future columns degrade to a WARN + capability flag, never a silent empty render; build a separate "future schema" fixture to exercise the degraded path.
+8. **Port test tables verbatim, then diff every vector against the source doc.** "Verbatim" claims invite paraphrase: a plan wrote "summer plans" where the source table says "summer planes" — under a verbatim requirement the gate test encodes the wrong vector. After authoring, grep the plan for each literal row of the source table; the reference's exact strings are the spec (rule 2 applied to test data).
 
 ## Worked quirks (OAuth provider class — reusable if touching these flows)
 

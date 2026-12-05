@@ -51,6 +51,41 @@ unwired pipeline (no production callers), method name collision, wrong
 state granularity for a cross-cutting requirement, one-shot semantics
 where a budget is required, missing payload provenance for a resume path.
 
+**Anchor accuracy proves nothing about mechanism correctness.** A tree can
+pass 16/16 anchor checks and still carry 2 blockers + 5 risks: anchors verify
+LOCATIONS, the feasibility audit verifies SEMANTICS. Never let a clean
+citation audit skip the feasibility audit, and give the feasibility agent its
+own probe list beyond the caller check:
+
+- **Assumed-mechanism-by-analogy.** A plan said "locate via grep ApplyPreset"
+  in a package where ApplyPreset exists only in two OTHER packages (config,
+  agent) — the target package had no preset mechanism at all. Grep the TARGET
+  package for every mechanism the plan assumes; never infer it from a sibling
+  package.
+- **Hard-coded parameter in the existing entry point.** The plan's custom
+  reason strings could not ride the obvious funnel because the `call.hangup`
+  branch hard-codes its reason literal. When a plan needs an existing entry
+  point to carry NEW data, grep that entry point for literals/defaults — then
+  find the sibling entry point that already parameterizes it.
+- **Persistence happens where the plan isn't looking.** Transcript persistence
+  lived in a binding layer, not the pipeline the plan wanted to modify —
+  normalizing upstream would have persisted normalized text. Locate the ACTUAL
+  write-to-store call site before planning an upstream transformation, and pin
+  what downstream consumers (dedupe, persistence) must keep reading RAW.
+- **Package-DIRECTORY name collisions.** The method-name collision probe is
+  not enough: the planned `internal/intake` directory already held an
+  unrelated package. Grep the repo tree for every NEW package path a plan
+  creates.
+- **Interface extension breaks existing fakes.** Adding one method to a
+  shared interface invalidates every hand-rolled test fake of it. Prefer a
+  new narrow interface satisfied by the concrete type; pin the prohibition
+  ("do NOT extend <Interface>") in the leaf.
+- **Planned state that the target struct does not carry.** The reaper needed
+  per-session start times; the Manager's maps carry none. Probe whether the
+  state exists where the plan reads it — if not, prefer the design that
+  tracks state OUTSIDE the frozen struct (observer-fed side map) over
+  mutating the frozen shape.
+
 ## Audit 2: Citation-drift audit
 
 Sibling sessions shift lines while you plan. Dispatch one read-only

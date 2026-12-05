@@ -9,6 +9,8 @@ Companion files: `references/checklist-additions-session-tail.md`
 (structural/dispatch/GDScript items merged from the deleted SKILL.md
 session-diary tail, 2026-10-26).
 
+- [ ] SCALE: count subsystems and files before choosing tree vs flat plan (>3 subsystems or >5 files, or concurrent agents needed = tree; otherwise flat plan — SKILL.md "Scale first")
+- [ ] WIRING: name the production wiring that makes the feature exist (daemon wiring, publisher/registration callers, config->struct propagation, CLI surface) and make it a leaf in the FIRST branch — never a discovered issue at merge time. Zero production callers for a new seam = the feature does not exist yet (pitfall-49)
 - [ ] Frozen contracts (structs, constant tables, threshold enums) quote the spec source at the definition site (`// SPEC (file:line, [STATUS]): <text>`) so paraphrase-drift is diffable (Pitfall 21)
 - [ ] For forests or plans with paraphrased contracts: contract-verification digest subagents dispatched post-authoring (Review Protocol §"Contract Verification Digests")
 - [ ] On projects with an active changelog: changelog-review digest dispatched after contract-verification (Review Protocol §"Tier-3 Verification") to catch sibling-session design drift (Pitfall 22)

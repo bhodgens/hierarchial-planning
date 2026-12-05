@@ -62,4 +62,7 @@
 - pitfall-7-circular-dependencies.md - extract shared deps or restructure the seam
 - pitfall-9-batch-dispatch.md - batch independents
 - parallel-sibling-leaf-contracts.md - byte-layout contracts, probes
+- pitfall-47-48-stall-and-runaway.md - child stalls over 10min / runaway polling loops - progress-based watchdog, budgets
+- execution-budgets-and-thinking-tiers.md - authoring - per-leaf wall/call budgets, low/full thinking tiers
 - checklist-additions-session-tail.md - session-tail checklist items
+- pitfall-49-unwired-is-incomplete.md - closing a branch needing production wiring - unwired = not COMPLETE; live-system proof required

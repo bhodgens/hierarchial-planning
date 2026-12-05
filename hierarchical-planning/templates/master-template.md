@@ -154,6 +154,23 @@ IMPLEMENTED | REVIEWED | COMPLETE | BLOCKED
 Gate rule: implementation children stay PENDING until the branch's
 test-gate leaves reach TESTS_VALIDATED.
 
+## Execution Budgets
+
+<!-- Mandatory (hierarchical-planning Step 3.5). The dispatch layer runs
+     children under a no-progress stall watchdog, not a wall-clock cap:
+     a declared bounded sweep is progress, a silent hang is not.
+     Orchestrator: time-box-steer at ~1.5x wall, audit tool calls at 2x. -->
+
+| Leaf | Wall | Tool calls | Thinking | Gate exceptions |
+|------|------|-----------|----------|-----------------|
+| [00T-unit-tests] | [15m] | [60] | [full] | [none] |
+| [01-name] | [25m] | [120] | [full] | [none] |
+| [02-name] | [10m] | [40] | [low - mechanical wiring to C2] | [none] |
+
+Dispatch policy: one `delegate_task` call per wave, `tasks[]` sized to the
+concurrency cap over file-disjoint leaves; thinking `low` briefs open with
+"MECHANICAL LEAF: minimal deliberation; do not re-derive pinned contracts."
+
 ## Integration Test Plan
 
 [Commands + expected output proving children work together. Include

@@ -44,6 +44,36 @@ One `for f in …; do grep -qiF "$pat" "$f" …; done` loop over the plan dir
 covers all of it in a second. Also keep the line-number corruption grep
 (`grep -rcE '^\s+[0-9]+\|' <plans-dir>`) — it applies to plan docs too.
 
+## Pitfall C — Probe the host before freezing tool commands into leaves
+
+Verify every host-specific capability a leaf COMMAND depends on at authoring
+time, not at execution time: encoder/filter presence (`ffmpeg -filters |
+grep -c drawtext` — Homebrew builds may omit it; render title cards via HTML
+instead), port occupancy (`lsof -nP -iTCP:<port> -sTCP:LISTEN` — desktop VM
+runtimes like OrbStack squat on "obvious" ports; pick a free one and record
+it as an errata before dispatch), runner invocation quirks (Node 22:
+`node --test test/` with trailing slash fails module resolution; bare
+`node --test` works), and pre-installed libraries (resolve cached Playwright
+/ Chromium paths before a leaf plans to download anything). A frozen leaf
+that commands a tool the host lacks costs a re-dispatch cycle; if the defect
+surfaces after dispatch, ride the fix as a dated Errata addendum section in
+the master (dated addenda - apply at dispatch of any not-yet-dispatched
+leaf) — never edit the dispatched leaf.
+
+## Pitfall D — Visual leaves need dual review gates: numeric oracle AND render-inspect
+
+A leaf whose deliverable is rendered geometry must specify BOTH verification
+layers, or the implementer's numeric self-report passes over visual defects:
+headless numeric oracles (Box3 envelope equality, instance counts, triangle
+budgets) cannot see fin-clustering from a zero step-size, flush coplanar
+surfaces z-fighting into stipple, cutaway windows facing away from the
+camera, or a tether built from endpoints 1 m apart. Make the orchestrator's
+review checklist include: serve the page, render it in real headless Chrome
+(recipe: `pitfall-42-visual-verification.md`), screenshot, and inspect the
+image against an explicit defect list (spread, relief, visibility, extents)
+BEFORE committing the leaf. A subagent report that passes every grep and
+count can still be visually wrong; screenshot review is what caught it.
+
 ## Pitfall B — Plan code snippets must be final-form, not annotated drafts
 
 Never paste a snippet that contains an intentionally-wrong line plus a

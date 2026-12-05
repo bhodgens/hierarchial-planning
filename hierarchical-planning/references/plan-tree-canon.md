@@ -24,9 +24,11 @@ This file is the single source of truth for the shared model used by hierarchica
 | COMPLETE | Verified, integrated, committed |
 | BLOCKED | Cannot proceed (dependency missing, conflict) |
 
+COMPLETE means the feature works end-to-end in its production host - wiring included. Unwired work (missing daemon/publisher/CLI wiring) is never COMPLETE; use BLOCKED or COMPLETE-PENDING-WIRING. Failure to wire is a hard failure (pitfall-49-unwired-is-incomplete.md).
+
 ## C1-Commit
 
-Only orchestrators commit. Implementation agents never run `git commit` or `git add` - they write code, run tests, report results. Every dispatch context states: "Do NOT commit." The orchestrator stages the leaf's specific files and commits only after review passes.
+Only orchestrators commit. Implementation agents never run `git commit` or `git add` - they write code, run tests, report results. Every dispatch context states: "Do NOT commit." The orchestrator stages the leaf's specific files and commits only after review passes. Commits land in the tree's WORKTREE branch (`plan/<tree-name>` under `.hermes/worktrees/`, per Execution Backends in SKILL.md) - the main checkout is untouched until the top-level plan is COMPLETE and the worktree branch merges to main.
 
 ## C1-Dispatch
 
@@ -38,7 +40,11 @@ Review in-session by the main model, never delegated. Delegated reviewers inheri
 
 ## C1-Sizing
 
-No leaf describes more work than one agent fits in 128K context (exploration + generation + iteration + ~15K overhead; target <=110K). Wall-clock matters too: a subagent cannot finish what exceeds ~25 minutes (configurable via `delegation.child_timeout_seconds`). Split at architectural seams - modules, contracts, layers - never mid-class. Merge any leaf estimated under 30K with a sibling.
+No leaf describes more work than one agent fits in 128K context (exploration + generation + iteration + ~15K overhead; target <=110K). Wall-clock matters too: size a leaf to finish in ~25 minutes even when no wall cap is configured - oversized leaves hold a concurrency slot and make a silent provider stall cost hours. Children run under a no-progress stall watchdog (progress-based; declared bounded sweeps are progress), never a stopwatch. Split at architectural seams - modules, contracts, layers - never mid-class. Merge any leaf estimated under 30K with a sibling.
+
+## C1-Budgets
+
+Every leaf declares three execution budgets in its Meta block (`wall | tool calls | thinking tier`, e.g. `25m | 100 | full`); every orchestrator carries a `## Execution Budgets` table plus the dispatch policy line. Thinking tier: `low` = mechanical leaves only (doc edits, pinned-contract wiring, renames, fixture fills) - brief opens "MECHANICAL LEAF: minimal deliberation; do not re-derive pinned contracts"; `full` = design judgment, debugging, test design. Orchestrator enforcement: time-box-steer ~1.5x wall, audit/stop at 2x tool calls. Rationale (2026-12-02 audit): 36% of child wall lost to stalls no timeout ended, one leaf looped 16 h, reasoning tokens = 81% of child output. Full recipe: hierarchical-planning references/execution-budgets-and-thinking-tiers.md.
 
 ## C1-State
 

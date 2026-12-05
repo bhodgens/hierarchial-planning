@@ -78,7 +78,7 @@ claim by running the test WITHOUT the subagent's changes — but never via
 unmerged; a following `go mod download` mutated go.sum again. Recovery:
 `git checkout HEAD -- go.sum` (generated files: HEAD is truth), `git stash
 drop` the half-popped entry, re-stage only own paths. Use
-`git worktree add /tmp/wt HEAD` for "does HEAD pass without my changes?"
+`git worktree add ~/.git/worktrees/wt HEAD` for "does HEAD pass without my changes?"
 checks — stash assumes you own the worktree.
 
 Verification recipe (single-owner repo only):

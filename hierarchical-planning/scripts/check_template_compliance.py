@@ -30,6 +30,10 @@ The required orchestrator sections (checked case-insensitively):
     ## Test Gate                  (tests-first gate coverage matrix; docs-only
                                   and ops trees carry the heading with
                                   "N/A — <tree type>" + substitute verification)
+    ## Execution Budgets          (per-leaf wall/tool-call/thinking-tier
+                                  table + dispatch policy line; docs-only and
+                                  ops trees keep the heading with their
+                                  budgets or "N/A — <tree type>")
     ## Open Questions             (recommended; not strictly required by the
                                   template but every good orchestrator has one)
 
@@ -51,6 +55,7 @@ REQUIRED_ORCHESTRATOR_SECTIONS = [
     "## Completion Tracking Table",
     "## Integration Test Plan",
     "## Test Gate",
+    "## Execution Budgets",
 ]
 
 RECOMMENDED_ORCHESTRATOR_SECTIONS = [
@@ -59,6 +64,7 @@ RECOMMENDED_ORCHESTRATOR_SECTIONS = [
 
 LEAF_REQUIRED_MARKERS = [
     "Do NOT commit",  # commit policy; every leaf must carry this
+    "**Budget:**",    # execution budgets (wall | calls | thinking tier)
 ]
 
 
